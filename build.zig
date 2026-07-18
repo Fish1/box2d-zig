@@ -15,7 +15,7 @@ pub fn getModule(
         .optimize = optimize,
         .target = target,
     });
-    const box2d_module = box2d_c.createModule();
+    const box2d_module = box2d_c.addModule("box2d");
     box2d_module.addIncludePath(box2d_dependency.path("include"));
     box2d_module.addCSourceFiles(.{
         .root = box2d_dependency.path("src"),
@@ -74,7 +74,7 @@ pub fn build(b: *std.Build) void {
 
     const box2d_module = getModule(b, target, optimize);
 
-    const test_module = b.addModule("test", .{
+    const test_module = b.createModule(.{
         .root_source_file = b.path("src/test.zig"),
         .target = target,
         .optimize = optimize,
