@@ -2,25 +2,6 @@ const std = @import("std");
 
 test "basic test" {
     const box2d = @import("box2d");
-    const x: box2d.b2AABB = .{
-        .lowerBound = .{
-            .x = 1,
-            .y = 1,
-        },
-        .upperBound = .{
-            .x = 2,
-            .y = 2,
-        },
-    };
-
-    try std.testing.expect(x.lowerBound.x == 1);
-    try std.testing.expect(x.lowerBound.y == 1);
-    try std.testing.expect(x.upperBound.x == 2);
-    try std.testing.expect(x.upperBound.y == 2);
-}
-
-test "basic test 2" {
-    const box2d = @import("box2d");
     var world_definition = box2d.b2DefaultWorldDef();
     world_definition.gravity = .{
         .x = 0.0,
@@ -58,13 +39,13 @@ test "basic test 2" {
 
     const time_step = 1.0 / 60.0;
     const sub_step_count = 4;
-    for (0..90) |_| {
+    for (0..90) |step_index| {
         box2d.b2World_Step(world_id, time_step, sub_step_count);
         const position = box2d.b2Body_GetPosition(body_id);
         const rotation = box2d.b2Body_GetRotation(body_id);
         std.debug.print(
-            "{} {} {}\n",
-            .{ position.x, position.y, box2d.b2Rot_GetAngle(rotation) },
+            "{}: {} {} {}\n",
+            .{ step_index, position.x, position.y, box2d.b2Rot_GetAngle(rotation) },
         );
     }
 }

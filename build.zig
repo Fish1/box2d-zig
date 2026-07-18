@@ -1,12 +1,17 @@
 const std = @import("std");
 
-pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
-
+pub fn getModule(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+) *std.Build.Module {
+    if (b.modules.contains("box2d-zig")) {
+        return b.modules.get("box2d-zig").?;
+    }
     const box2d_dependency = b.dependency("box2d", .{});
     const box2d_c = b.addTranslateC(.{
         .root_source_file = box2d_dependency.path("include/box2d/box2d.h"),
+        .link_libc = true,
         .optimize = optimize,
         .target = target,
     });
@@ -60,18 +65,20 @@ pub fn build(b: *std.Build) void {
         },
     });
 
-    // const box2d_library = b.addLibrary(.{
-    //    .name = "box2d",
-    //    .root_module = box2d_module,
-    //    .linkage = .static,
-    //});
+    return box2d_module;
+}
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
+
+    const box2d_module = getModule(b, target, optimize);
 
     const test_module = b.addModule("test", .{
         .root_source_file = b.path("src/test.zig"),
         .target = target,
         .optimize = optimize,
     });
-    // test_module.linkLibrary(box2d_library);
     test_module.addImport("box2d", box2d_module);
 
     const exe_tests = b.addTest(.{
